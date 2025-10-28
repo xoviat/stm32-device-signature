@@ -62,6 +62,12 @@ mod pointers {
     pub const FLASH_SIZE_PTR: *const u16 = 0x1FFF_75E0 as _;
 }
 
+#[cfg(feature = "stm32h5")]
+mod pointers {
+    pub const DEVICE_ID_PTR: *const u8 = 0x08FF_F800 as _;
+    pub const FLASH_SIZE_PTR: *const u16 = 0x08FF_F80C as _;
+}
+
 #[cfg(any(
     feature = "stm32h72x",
     feature = "stm32h73x",
@@ -87,12 +93,10 @@ mod pointers {
 
 use pointers::*;
 
-
 /// Returns a 12-byte unique device ID
 pub fn device_id() -> &'static [u8; 12] {
     unsafe { &*DEVICE_ID_PTR.cast::<[u8; 12]>() }
 }
-
 
 /// Returns a string with a hex-encoded unique device ID
 pub fn device_id_hex() -> &'static str {
@@ -105,8 +109,8 @@ pub fn device_id_hex() -> &'static str {
                 for (i, b) in device_id().iter().enumerate() {
                     let lo = b & 0xf;
                     let hi = (b >> 4) & 0xfu8;
-                    DEVICE_ID_STR[i*2] = hex[hi as usize];
-                    DEVICE_ID_STR[i*2+1] = hex[lo as usize];
+                    DEVICE_ID_STR[i * 2] = hex[hi as usize];
+                    DEVICE_ID_STR[i * 2 + 1] = hex[lo as usize];
                 }
             });
         }
@@ -114,7 +118,6 @@ pub fn device_id_hex() -> &'static str {
         core::str::from_utf8_unchecked(&DEVICE_ID_STR)
     }
 }
-
 
 /// Returns the Flash memory size of the device in Kbytes
 pub fn flash_size_kb() -> u16 {
